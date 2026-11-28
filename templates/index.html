@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Яркость изображения</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<main class="container">
+  <header>
+    <p class="eyebrow">Лабораторная работа №3 · Вариант 3</p>
+    <h1>Яркость изображения</h1>
+    <p class="intro">Загрузи изображение, выбери уровень яркости и сравни распределение RGB-каналов.</p>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form action="{{ url_for('process') }}" method="post" enctype="multipart/form-data">
+    <fieldset>
+      <legend>Параметры обработки</legend>
+      <label for="image">Изображение (PNG, JPG, WEBP или BMP)</label>
+      <input id="image" name="image" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" required>
+      <label for="brightness">Коэффициент яркости</label>
+      <div class="range-row">
+        <input id="brightness" name="brightness" type="range" min="0" max="2" step="0.05" value="1"
+               oninput="document.getElementById('brightness-value').textContent = Number(this.value).toFixed(2)">
+        <output id="brightness-value">1.00</output>
+      </div>
+      <p class="hint">0 — чёрное изображение · 1 — без изменений · 2 — максимальное увеличение яркости</p>
+      <label for="captcha_answer">Проверка CAPTCHA: сколько будет {{ captcha_question }}?</label>
+      <input id="captcha_answer" name="captcha_answer" type="number" inputmode="numeric" required>
+      <button type="submit">Обработать изображение</button>
+    </fieldset>
+  </form>
+  <p class="footnote">Максимальный размер файла — 8 МБ. Для демонстрации используется простая арифметическая CAPTCHA.</p>
+
+  <section class="panel history">
+    <h2>История обработки</h2>
+    {% if history %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Дата и время</th>
+              <th>Название файла</th>
+              <th>Яркость</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in history %}
+              <tr>
+                <td>{{ item.processed_at }}</td>
+                <td>{{ item.filename }}</td>
+                <td>×{{ "%.2f"|format(item.brightness) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Показаны последние 50 обработок.</p>
+    {% else %}
+      <p class="hint">Пока изображений не обрабатывали. Здесь появятся дата, имя файла и коэффициент яркости.</p>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>
