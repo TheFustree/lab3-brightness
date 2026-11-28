@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Результат обработки</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<main class="container wide">
+  <header>
+    <p class="eyebrow">Результат обработки</p>
+    <h1>Яркость: ×{{ "%.2f"|format(factor) }}</h1>
+    <p class="intro">Сравни изображения и графики распределения интенсивности красного, зелёного и синего каналов.</p>
+  </header>
+  <section class="panel">
+    <h2>Изображения</h2>
+    <div class="image-grid">
+      <figure><img src="{{ url_for('image', kind='original') }}" alt="Исходное изображение"><figcaption>Исходное</figcaption></figure>
+      <figure><img src="{{ url_for('image', kind='processed') }}" alt="Обработанное изображение"><figcaption>После изменения яркости</figcaption></figure>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Распределение RGB-каналов</h2>
+    <div class="image-grid">
+      <figure><img src="{{ url_for('histogram', kind='original') }}" alt="Гистограмма исходного изображения"><figcaption>До обработки</figcaption></figure>
+      <figure><img src="{{ url_for('histogram', kind='processed') }}" alt="Гистограмма обработанного изображения"><figcaption>После обработки</figcaption></figure>
+    </div>
+  </section>
+  <a class="button secondary" href="{{ url_for('index') }}">Обработать другое изображение</a>
+</main>
+</body>
+</html>
